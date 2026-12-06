@@ -31,7 +31,7 @@ the folder that contains it.
 | `sensitivity.d2` | list | `[observed, 0, 0.25, 0.5]` | |
 | `sensitivity.models` | list | `[random, fixed]` | Set `sensitivity: false` to skip |
 | `search.database/query/date/hits` | - | - | Search log; `tsa search` fills it in |
-| `figures.formats` | `png`, `pdf`, `svg`, `tiff` | `[png, pdf]` | 400 dpi raster |
+| `figures.formats` | `png`, `pdf`, `svg`, `tiff` | `[png, pdf]` | 400 dpi raster. PDF needs cairo; on macOS without XQuartz an SVG is written instead |
 | `figures.width`, `figures.height` | inches | 7.2, 4.6 | 7.2 in = full page width |
 | `manuscript.formats` | `docx`, `html`, `pdf` | `[docx, html]` | pdf needs a LaTeX engine |
 | `manuscript.csl` | `vancouver`, `ama`, `jco`, `lancet`, or a `.csl` file name in the project | `vancouver` | Citation style |

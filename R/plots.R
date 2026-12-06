@@ -293,6 +293,17 @@ save_figure <- function(plot, file, width = 7.2, height = 4.2,
   dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
   out <- character(0)
   for (f in formats) {
+    if (f == "pdf" && !.cairo_ok()) {
+      # base pdf() cannot draw Unicode symbols; without cairo (e.g. macOS
+      # without XQuartz) write a vector SVG instead
+      if (!requireNamespace("svglite", quietly = TRUE)) {
+        message("PDF skipped: cairo is not available (install XQuartz on macOS) and svglite is not installed.")
+        next
+      }
+      message("cairo is not available (on macOS install XQuartz): wrote SVG instead of PDF for ", basename(file))
+      f <- "svg"
+      if ("svg" %in% formats) next
+    }
     path <- paste0(file, ".", f)
     dev <- switch(f,
       png = if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else "png",
@@ -304,6 +315,19 @@ save_figure <- function(plot, file, width = 7.2, height = 4.2,
     out <- c(out, path)
   }
   invisible(out)
+}
+
+.cairo_cache <- new.env()
+.cairo_ok <- function() {
+  if (is.null(.cairo_cache$ok)) {
+    tmp <- tempfile(fileext = ".pdf")
+    .cairo_cache$ok <- isTRUE(capabilities("cairo")) && tryCatch({
+      suppressWarnings(grDevices::cairo_pdf(tmp))
+      grDevices::dev.off()
+      file.exists(tmp)
+    }, error = function(e) FALSE, warning = function(w) FALSE)
+  }
+  .cairo_cache$ok
 }
 
 .favour_axis <- function(fit) {

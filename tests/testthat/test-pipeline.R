@@ -11,9 +11,10 @@ for (o in c("binary", "survival", "continuous")) {
     for (f in c("results.json", "cumulative_tsa.csv", "boundaries.csv", "sensitivity.csv",
                 "manuscript.md", "references.bib", "trials.bib", "vancouver.csl",
                 "figures/tsa.png", "figures/forest.png", "figures/cumulative.png",
-                "figures/sensitivity.png", "figures/tsa.pdf")) {
+                "figures/sensitivity.png")) {
       expect_true(file.exists(file.path(out, f)), info = f)
     }
+    expect_true(file.exists(file.path(out, "figures/tsa.pdf")) || file.exists(file.path(out, "figures/tsa.svg")))
     js <- jsonlite::read_json(file.path(out, "results.json"))
     expect_equal(js$k, nrow(read.csv(file.path(dir, "data", "trials.csv"))))
     ms <- readLines(file.path(out, "manuscript.md"), encoding = "UTF-8")
