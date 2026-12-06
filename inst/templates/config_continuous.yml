@@ -1,0 +1,54 @@
+# Trial sequential analysis project configuration (tsaskill)
+# Every option is documented in docs/config.md. Paths are relative to this file.
+
+title: "Effect of the intervention on the outcome: a systematic review with meta-analysis and trial sequential analysis"
+short_title: "TSA of the intervention"
+authors:
+  - name: First Author
+    affiliation: Department, Institution
+registration: "PROSPERO CRD42XXXXXXX (replace)"
+pico:
+  population: patients with cancer-related fatigue (SYNTHETIC EXAMPLE)
+  intervention: a supervised exercise programme
+  comparator: usual care
+  outcome: fatigue score (lower is better)
+
+data: data/trials.csv
+output: results
+
+# --- analysis -------------------------------------------------------------
+outcome: continuous
+measure: MD
+model: random              # random (DerSimonian-Laird) or fixed
+tau_method: DL             # DL or REML
+alpha: 0.05
+beta: 0.20                 # power = 1 - beta
+side: 2
+spending: OBF              # OBF (O'Brien-Fleming) or Pocock, Lan-DeMets
+futility: true             # non-binding beta-spending futility boundaries
+lower_is_better: true      # RR/HR/MD below the null favours the intervention
+anticipated:
+  mean_diff: 2         # minimal important difference on the outcome scale
+  sd: observed         # pooled SD; "observed" or a number
+d2: observed               # heterogeneity (diversity) correction: observed or a number, e.g. 0.25
+
+sensitivity:
+  effects: [1, 2, 3, 4]
+  d2: [observed, 0, 0.25, 0.5]
+  models: [random, fixed]
+
+# --- search log (filled by `tsa search`; edit if you searched elsewhere) -----
+search:
+  database: PubMed
+  query: ""
+  date: ""
+  hits: null
+
+# --- outputs --------------------------------------------------------------
+figures:
+  formats: [png, pdf]      # png, pdf, svg, tiff
+  width: 7.2               # inches (183 mm, full page width)
+manuscript:
+  formats: [docx, html]    # add pdf when a LaTeX engine is installed
+  csl: vancouver           # vancouver, ama, jco, lancet, or a .csl file in this folder
+offline: false             # true: never contact PubMed

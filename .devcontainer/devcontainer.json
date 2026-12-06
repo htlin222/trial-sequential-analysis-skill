@@ -1,0 +1,22 @@
+{
+  "name": "trial-sequential-analysis-skill (R + pandoc)",
+  "image": "ghcr.io/rocker-org/devcontainer/r-ver:4.4",
+  "features": {
+    "ghcr.io/rocker-org/devcontainer-features/pandoc:1": { "version": "latest" },
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
+      "packages": "libcurl4-openssl-dev,libssl-dev,libxml2-dev,libfontconfig1-dev,libharfbuzz-dev,libfribidi-dev,libfreetype6-dev,libpng-dev,libtiff5-dev,libjpeg-dev,zip"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["REditorSupport.r", "yzhang.markdown-all-in-one", "mechatroner.rainbow-csv"]
+    },
+    "codespaces": {
+      "openFiles": ["docs/tutorial.md", "examples/oncology-binary/config.yml"]
+    }
+  },
+  "containerEnv": { "NOT_CRAN": "true" },
+  "remoteEnv": { "PATH": "${containerWorkspaceFolder}/bin:${containerEnv:PATH}" },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" }
+}

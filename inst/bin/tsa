@@ -1,0 +1,131 @@
+#!/usr/bin/env Rscript
+# tsa: command-line interface for the tsaskill pipeline.
+# Run `tsa help` for usage.
+
+suppressWarnings(invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8")))
+args <- commandArgs(trailingOnly = TRUE)
+`%||%` <- function(a, b) if (is.null(a)) b else a
+num <- function(x) if (is.null(x) || is.na(x)) NULL else as.numeric(x)
+
+.load <- function() {
+  if (requireNamespace("tsaskill", quietly = TRUE)) {
+    suppressPackageStartupMessages(library(tsaskill))
+    return(invisible("installed"))
+  }
+  # fall back to the source checkout this script lives in
+  self <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
+  cand <- normalizePath(file.path(dirname(self), c("..", "../..")), mustWork = FALSE)
+  root <- cand[file.exists(file.path(cand, "DESCRIPTION"))][1]
+  if (is.na(root)) stop("tsaskill is not installed; run `make install`.")
+  options(tsaskill.root = root)
+  for (f in list.files(file.path(root, "R"), full.names = TRUE, pattern = "[.]R$")) sys.source(f, envir = globalenv())
+  invisible("source")
+}
+
+usage <- function() cat(
+"tsa - trial sequential analysis from data to manuscript
+
+Usage:
+  tsa init <dir> [--outcome binary|survival|continuous] [--empty]
+                                 create a project (example data unless --empty)
+  tsa search <dir> \"<PubMed query>\" [--max 500]
+                                 run a PubMed search; writes data/search_results.csv
+                                 and records the query in config.yml
+  tsa validate <dir>             check data/trials.csv against the schema
+  tsa run <dir>                  analysis, figures, tables, manuscript.md (no pandoc)
+  tsa render <dir>               render manuscript.md to docx/html(/pdf)
+  tsa all <dir>                  run + render
+  tsa ris --outcome binary --pc 0.3 --rrr 0.2 [--d2 0.25] [--alpha 0.05] [--beta 0.2]
+          --outcome survival --hr 0.8 | --outcome continuous --md 2 --sd 10
+                                 required information size only
+  tsa demo [dir]                 build the bundled synthetic example end to end
+  tsa doctor                     check R packages, pandoc and LaTeX
+  tsa help
+
+Docs: https://github.com/htlin222/trial-sequential-analysis-skill
+")
+
+opt <- function(name, default = NULL) {
+  i <- match(paste0("--", name), args)
+  if (is.na(i) || i == length(args)) return(default)
+  args[i + 1]
+}
+flag <- function(name) paste0("--", name) %in% args
+positional <- function() {
+  out <- character(0)
+  skip <- FALSE
+  for (a in args[-1]) {
+    if (skip) { skip <- FALSE; next }
+    if (startsWith(a, "--")) { skip <- !a %in% c("--empty"); next }
+    out <- c(out, a)
+  }
+  out
+}
+
+cmd <- if (length(args)) args[1] else "help"
+if (cmd %in% c("help", "-h", "--help")) { usage(); quit(status = 0) }
+
+res <- tryCatch({
+  if (cmd == "doctor") {
+    pk <- c("ggplot2", "yaml", "jsonlite", "scales", "curl", "xml2", "RTSA", "ragg", "svglite", "testthat")
+    ok <- vapply(pk, requireNamespace, logical(1), quietly = TRUE)
+    cat(sprintf("%-10s %s\n", pk, ifelse(ok, "ok", "MISSING")), sep = "")
+    cat(sprintf("%-10s %s\n", "pandoc", if (nzchar(Sys.which("pandoc"))) system2("pandoc", "--version", stdout = TRUE)[1] else "MISSING (manuscript stays .md)"))
+    tex <- Sys.which(c("xelatex", "pdflatex", "tectonic"))
+    cat(sprintf("%-10s %s\n", "LaTeX", if (any(nzchar(tex))) names(tex)[nzchar(tex)][1] else "none (PDF output skipped; docx/html work)"))
+    cat(sprintf("%-10s %s\n", "tsaskill", if (requireNamespace("tsaskill", quietly = TRUE)) as.character(utils::packageVersion("tsaskill")) else "not installed (source fallback)"))
+    quit(status = if (all(ok[1:4])) 0 else 1)
+  }
+  .load()
+  p <- positional()
+  dir <- if (length(p)) p[1] else "."
+  cfg <- file.path(dir, "config.yml")
+  switch(cmd,
+    init = tsa_init(dir, outcome = opt("outcome", "binary"), example = !flag("empty")),
+    demo = {
+      dir <- if (length(p)) p[1] else "tsa-demo"
+      tsa_init(dir, outcome = opt("outcome", "binary"), example = TRUE, overwrite = TRUE)
+      run_pipeline(file.path(dir, "config.yml"))
+    },
+    validate = {
+      c0 <- read_config(cfg)
+      d <- read_trials(file.path(c0$.dir, c0$data), c0$outcome %||% "binary")
+      cat(sprintf("OK: %d trials (%d-%d), outcome %s\n", nrow(d), min(d$year), max(d$year), c0$outcome))
+      for (w in attr(d, "validation")) cat("note:", w, "\n")
+    },
+    search = {
+      if (length(p) < 2) stop("usage: tsa search <dir> \"<query>\"")
+      c0 <- read_config(cfg)
+      r <- pubmed_search(p[2], max = as.integer(opt("max", "500")))
+      lg <- attr(r, "search_log")
+      utils::write.csv(r, file.path(c0$.dir, "data", "search_results.csv"), row.names = FALSE)
+      y <- yaml::read_yaml(cfg)
+      y$search <- lg
+      yaml::write_yaml(y, cfg)
+      cat(sprintf("%d hits, %d records written to data/search_results.csv\nScreen them (include = TRUE/FALSE, exclusion_reason), then extract data into data/trials.csv.\n",
+                  lg$hits, lg$retrieved))
+    },
+    run = run_pipeline(cfg, render = FALSE),
+    render = {
+      c0 <- read_config(cfg)
+      ms <- file.path(c0$.dir, c0$output, "manuscript.md")
+      if (!file.exists(ms)) stop("Run `tsa run ", dir, "` first.")
+      print(render_manuscript(ms, unlist(c0$manuscript$formats %||% list("docx", "html"))))
+    },
+    all = run_pipeline(cfg, render = TRUE),
+    ris = {
+      o <- opt("outcome", "binary")
+      n <- required_information_size(o, alpha = as.numeric(opt("alpha", "0.05")),
+                                     beta = as.numeric(opt("beta", "0.2")),
+                                     side = as.numeric(opt("side", "2")),
+                                     pc = num(opt("pc")), rrr = num(opt("rrr")),
+                                     mean_diff = num(opt("md")), sd = num(opt("sd")),
+                                     hr = num(opt("hr")), d2 = as.numeric(opt("d2", "0")))
+      cat(sprintf("Required information size: %s %s\n", format(ceiling(n), big.mark = ","),
+                  if (o == "survival") "events" else "participants"))
+    },
+    stop("unknown command '", cmd, "'; see `tsa help`")
+  )
+  0
+}, error = function(e) { message("Error: ", conditionMessage(e)); 1 })
+quit(status = res)

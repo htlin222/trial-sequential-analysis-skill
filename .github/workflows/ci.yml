@@ -1,0 +1,75 @@
+name: R-CMD-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, r: release }
+          - { os: ubuntu-latest, r: oldrel-1 }
+          - { os: macos-latest,  r: release }
+          - { os: windows-latest, r: release }
+    env:
+      NOT_CRAN: "true"
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck, any::RTSA, any::meta, any::testthat
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual", "--as-cran")'
+          error-on: '"error"'
+          upload-snapshots: true
+
+  pipeline:
+    runs-on: ubuntu-latest
+    name: End-to-end pipeline (CLI)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::RTSA, any::meta, any::testthat
+      - name: Install package
+        run: R CMD INSTALL .
+      - name: Run CLI end to end for all outcome types
+        run: |
+          for o in binary survival continuous; do
+            bin/tsa init "ci-$o" --outcome "$o"
+            sed -i 's/^offline: false/offline: true/' "ci-$o/config.yml"
+            bin/tsa validate "ci-$o"
+            bin/tsa all "ci-$o"
+            test -s "ci-$o/results/manuscript.docx"
+            test -s "ci-$o/results/figures/tsa.png"
+          done
+          bin/tsa ris --outcome binary --pc 0.3 --rrr 0.2 --d2 0.25
+      - name: Live PubMed smoke test
+        continue-on-error: true
+        run: cd tests && NOT_CRAN=true TSA_TEST_NETWORK=true Rscript -e 'testthat::test_file("testthat/test-search.R", package = "tsaskill")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-outputs
+          path: ci-*/results

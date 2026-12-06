@@ -1,0 +1,58 @@
+title: 'Effect of the intervention on the outcome: a systematic review with meta-analysis
+  and trial sequential analysis'
+short_title: TSA of the intervention
+authors:
+- name: First Author
+  affiliation: Department, Institution
+registration: PROSPERO CRD42XXXXXXX (replace)
+pico:
+  population: patients with resected solid tumours (SYNTHETIC EXAMPLE)
+  intervention: adjuvant systemic therapy
+  comparator: observation or placebo
+  outcome: overall survival
+data: data/trials.csv
+output: results
+outcome: survival
+measure: HR
+model: random
+tau_method: DL
+alpha: 0.05
+beta: 0.2
+side: 2
+spending: OBF
+futility: yes
+lower_is_better: yes
+anticipated:
+  hr: 0.85
+d2: observed
+sensitivity:
+  effects:
+  - 0.75
+  - 0.8
+  - 0.85
+  - 0.9
+  - low_bias
+  d2:
+  - observed
+  - 0
+  - 0.25
+  - 0.5
+  models:
+  - random
+  - fixed
+search:
+  database: PubMed
+  query: ''
+  date: ''
+  hits: ~
+figures:
+  formats:
+  - png
+  - pdf
+  width: 7.2
+manuscript:
+  formats:
+  - docx
+  - html
+  csl: vancouver
+offline: yes

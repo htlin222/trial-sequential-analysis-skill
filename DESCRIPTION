@@ -1,0 +1,38 @@
+Package: tsaskill
+Type: Package
+Title: End-to-End Trial Sequential Analysis for Meta-Analyses, from Data to Manuscript
+Version: 0.1.0
+Authors@R: c(
+    person("htlin222", role = c("aut", "cre"), email = "htlin222@users.noreply.github.com"),
+    person("Claude", role = "ctb", comment = "AI pair programmer (Anthropic)"))
+Description: A reproducible pipeline and AI-agent skill for trial sequential
+    analysis (TSA) of meta-analyses: PubMed search and BibTeX, validated
+    extraction sheets, conventional and cumulative meta-analysis, Lan-DeMets
+    alpha- and beta-spending boundaries computed by recursive numerical
+    integration, diversity-adjusted required information size, TSA-adjusted
+    confidence intervals, sensitivity analyses, publication-ready figures and a
+    Pandoc manuscript draft with citations. Boundaries are cross-checked
+    against the RTSA package.
+License: MIT + file LICENSE
+URL: https://github.com/htlin222/trial-sequential-analysis-skill
+BugReports: https://github.com/htlin222/trial-sequential-analysis-skill/issues
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    ggplot2 (>= 3.4.0),
+    jsonlite,
+    scales,
+    stats,
+    tools,
+    utils,
+    yaml
+Suggests:
+    curl,
+    xml2,
+    RTSA,
+    meta,
+    ragg,
+    svglite,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

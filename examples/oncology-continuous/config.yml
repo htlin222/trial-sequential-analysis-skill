@@ -1,0 +1,58 @@
+title: 'Effect of the intervention on the outcome: a systematic review with meta-analysis
+  and trial sequential analysis'
+short_title: TSA of the intervention
+authors:
+- name: First Author
+  affiliation: Department, Institution
+registration: PROSPERO CRD42XXXXXXX (replace)
+pico:
+  population: patients with cancer-related fatigue (SYNTHETIC EXAMPLE)
+  intervention: a supervised exercise programme
+  comparator: usual care
+  outcome: fatigue score (lower is better)
+data: data/trials.csv
+output: results
+outcome: continuous
+measure: MD
+model: random
+tau_method: DL
+alpha: 0.05
+beta: 0.2
+side: 2
+spending: OBF
+futility: yes
+lower_is_better: yes
+anticipated:
+  mean_diff: 2
+  sd: observed
+d2: observed
+sensitivity:
+  effects:
+  - 1
+  - 2
+  - 3
+  - 4
+  d2:
+  - observed
+  - 0
+  - 0.25
+  - 0.5
+  models:
+  - random
+  - fixed
+search:
+  database: PubMed
+  query: ''
+  date: ''
+  hits: ~
+figures:
+  formats:
+  - png
+  - pdf
+  width: 7.2
+manuscript:
+  formats:
+  - docx
+  - html
+  csl: vancouver
+offline: yes

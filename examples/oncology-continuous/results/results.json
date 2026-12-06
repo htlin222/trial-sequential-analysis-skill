@@ -1,0 +1,66 @@
+{
+  "settings": {
+    "outcome": "continuous",
+    "measure": "MD",
+    "model": "random",
+    "tau_method": "DL",
+    "alpha": 0.05,
+    "beta": 0.2,
+    "side": 2,
+    "spending": "OBF",
+    "futility": true,
+    "lower_is_better": true,
+    "anticipated": {
+      "rrr": 0.2,
+      "pc": "observed",
+      "hr": 0.8,
+      "mean_diff": 2,
+      "sd": "observed"
+    },
+    "d2": "observed",
+    "zero_adj": 0.5,
+    "cap": 8
+  },
+  "outcome": "continuous",
+  "k": 5,
+  "ris": 813.95550946,
+  "info": 919,
+  "fraction": 1.12905434,
+  "d2_used": 0,
+  "heterogeneity": {
+    "tau2": 0,
+    "I2": 0,
+    "D2": 0,
+    "Q": 2.15302604,
+    "p_Q": 0.70763775
+  },
+  "estimate": {
+    "est": -1.30107621,
+    "naive_lo": -2.61728459,
+    "naive_hi": 0.01513218,
+    "tsa_lo": -2.65459752,
+    "tsa_hi": 0.05244511,
+    "p_naive": 0.05269272,
+    "z": 1.93743068,
+    "boundary": 2.01552661
+  },
+  "conclusion": {
+    "status": "ris_reached_no_effect",
+    "text": "The required information size was reached (113% accrued) without the cumulative Z-curve lying beyond a monitoring boundary: an intervention effect of the anticipated size is unlikely. A conventional meta-analysis would have declared significance at look 3 (Tanaka 2017, 47% of the RIS).",
+    "first_naive": 3,
+    "first_benefit": null,
+    "first_harm": null,
+    "first_futility": null,
+    "first_ris": 5
+  },
+  "anticipated": {
+    "pc": {},
+    "rrr": {},
+    "hr": {},
+    "mean_diff": 2,
+    "sd": 10.1834866
+  },
+  "rtsa_max_abs_diff": 1.47559575e-06,
+  "generated": "2026-12-07 02:39:22 CST",
+  "engine": "0.1.0"
+}

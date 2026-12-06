@@ -1,0 +1,15 @@
+^Makefile$
+^README\.md$
+^SKILL\.md$
+^CITATION\.cff$
+^docs$
+^examples$
+^assets$
+^scripts$
+^bin$
+^\.devcontainer$
+^\.github$
+^.*\.skill$
+^tsa-demo$
+^.*\.Rproj$
+^\.Rproj\.user$

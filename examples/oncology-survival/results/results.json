@@ -1,0 +1,66 @@
+{
+  "settings": {
+    "outcome": "survival",
+    "measure": "HR",
+    "model": "random",
+    "tau_method": "DL",
+    "alpha": 0.05,
+    "beta": 0.2,
+    "side": 2,
+    "spending": "OBF",
+    "futility": true,
+    "lower_is_better": true,
+    "anticipated": {
+      "rrr": 0.2,
+      "pc": "observed",
+      "hr": 0.85,
+      "mean_diff": {},
+      "sd": "observed"
+    },
+    "d2": "observed",
+    "zero_adj": 0.5,
+    "cap": 8
+  },
+  "outcome": "survival",
+  "k": 7,
+  "ris": 1188.66577937,
+  "info": 2905,
+  "fraction": 2.44391657,
+  "d2_used": 0,
+  "heterogeneity": {
+    "tau2": 0,
+    "I2": 0,
+    "D2": 0,
+    "Q": 1.48945277,
+    "p_Q": 0.96019209
+  },
+  "estimate": {
+    "est": 0.81254427,
+    "naive_lo": 0.76010399,
+    "naive_hi": 0.86860247,
+    "tsa_lo": 0.75859487,
+    "tsa_hi": 0.87033043,
+    "p_naive": 1.0710348e-09,
+    "z": 6.09844762,
+    "boundary": 2.01834958
+  },
+  "conclusion": {
+    "status": "benefit",
+    "text": "The cumulative Z-curve crossed the trial sequential monitoring boundary for benefit at look 4 (Novak 2016, 77% of the RIS) and remained above it at the final look: the evidence for benefit is firm with respect to random error.",
+    "first_naive": 3,
+    "first_benefit": 4,
+    "first_harm": null,
+    "first_futility": null,
+    "first_ris": 5
+  },
+  "anticipated": {
+    "pc": {},
+    "rrr": {},
+    "hr": 0.85,
+    "mean_diff": {},
+    "sd": {}
+  },
+  "rtsa_max_abs_diff": 6.23853946e-07,
+  "generated": "2026-12-07 02:39:13 CST",
+  "engine": "0.1.0"
+}

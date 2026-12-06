@@ -1,0 +1,8 @@
+.Rhistory
+.RData
+.Rproj.user/
+tsa-demo/
+*.Rcheck/
+tsaskill_*.tar.gz
+*.skill
+.DS_Store

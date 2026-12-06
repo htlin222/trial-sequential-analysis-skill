@@ -1,0 +1,66 @@
+{
+  "settings": {
+    "outcome": "binary",
+    "measure": "RR",
+    "model": "random",
+    "tau_method": "DL",
+    "alpha": 0.05,
+    "beta": 0.2,
+    "side": 2,
+    "spending": "OBF",
+    "futility": true,
+    "lower_is_better": true,
+    "anticipated": {
+      "rrr": 0.2,
+      "pc": "observed",
+      "hr": 0.8,
+      "mean_diff": {},
+      "sd": "observed"
+    },
+    "d2": "observed",
+    "zero_adj": 0.5,
+    "cap": 8
+  },
+  "outcome": "binary",
+  "k": 9,
+  "ris": 1926.30968688,
+  "info": 2523,
+  "fraction": 1.30975825,
+  "d2_used": 0.15451681,
+  "heterogeneity": {
+    "tau2": 0.00428301,
+    "I2": 0.10505506,
+    "D2": 0.15451681,
+    "Q": 8.93909741,
+    "p_Q": 0.34745968
+  },
+  "estimate": {
+    "est": 0.90412824,
+    "naive_lo": 0.79282485,
+    "naive_hi": 1.03105734,
+    "tsa_lo": 0.79022223,
+    "tsa_hi": 1.03445315,
+    "p_naive": 0.13267089,
+    "z": 1.50365239,
+    "boundary": 2.00902108
+  },
+  "conclusion": {
+    "status": "ris_reached_no_effect",
+    "text": "The required information size was reached (131% accrued) without the cumulative Z-curve lying beyond a monitoring boundary: an intervention effect of the anticipated size is unlikely. A conventional meta-analysis would have declared significance at look 2 (Bianchi 2009, 10% of the RIS).",
+    "first_naive": 2,
+    "first_benefit": null,
+    "first_harm": null,
+    "first_futility": null,
+    "first_ris": 8
+  },
+  "anticipated": {
+    "pc": 0.31195566,
+    "rrr": 0.2,
+    "hr": {},
+    "mean_diff": {},
+    "sd": {}
+  },
+  "rtsa_max_abs_diff": 0.00001592,
+  "generated": "2026-12-07 02:38:57 CST",
+  "engine": "0.1.0"
+}

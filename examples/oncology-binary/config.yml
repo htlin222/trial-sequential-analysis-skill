@@ -1,0 +1,60 @@
+title: 'Effect of the intervention on the outcome: a systematic review with meta-analysis
+  and trial sequential analysis'
+short_title: TSA of the intervention
+authors:
+- name: First Author
+  affiliation: Department, Institution
+registration: PROSPERO CRD42XXXXXXX (replace)
+pico:
+  population: adults receiving myelosuppressive chemotherapy (SYNTHETIC EXAMPLE)
+  intervention: a prophylactic agent
+  comparator: placebo or no prophylaxis
+  outcome: grade 3 or higher oral mucositis
+data: data/trials.csv
+output: results
+outcome: binary
+measure: RR
+model: random
+tau_method: DL
+alpha: 0.05
+beta: 0.2
+side: 2
+spending: OBF
+futility: yes
+lower_is_better: yes
+anticipated:
+  rrr: 0.2
+  pc: observed
+d2: observed
+sensitivity:
+  effects:
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - low_bias
+  d2:
+  - observed
+  - 0
+  - 0.25
+  - 0.5
+  models:
+  - random
+  - fixed
+search:
+  database: PubMed
+  query: ''
+  date: ''
+  hits: ~
+figures:
+  formats:
+  - png
+  - pdf
+  width: 7.2
+manuscript:
+  formats:
+  - docx
+  - html
+  csl: vancouver
+offline: yes
